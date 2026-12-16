@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / ".github" / "script
 from github_api import GitHub, HTTPSRedirects, verify_download, verify_publication
 from registry import Publication
 
-URL = "https://github.com/ecnivslabs/tokenizer/releases/download/v1/tokenizer.pit.zst"
+URL = "https://github.com/ecnivs/tokenizer/releases/download/v1/tokenizer.pit.zst"
 AUTHOR = {"id": 7, "login": "publisher"}
 
 
@@ -20,19 +20,19 @@ class FakeGitHub(GitHub):
         self.responses = {
             "repositories/42": {
                 "id": 42,
-                "full_name": "ecnivslabs/tokenizer",
+                "full_name": "ecnivs/tokenizer",
                 "owner": {"type": "Organization", "id": 99},
             },
-            "repos/ecnivslabs/tokenizer": {
+            "repos/ecnivs/tokenizer": {
                 "id": 42,
-                "full_name": "ecnivslabs/tokenizer",
+                "full_name": "ecnivs/tokenizer",
             },
-            "repos/ecnivslabs/tokenizer/collaborators/publisher/permission": {
+            "repos/ecnivs/tokenizer/collaborators/publisher/permission": {
                 "permission": "write",
                 "user": AUTHOR,
             },
-            "repos/ecnivslabs/tokenizer/releases/tags/v1": {"id": 10, "draft": False},
-            "repos/ecnivslabs/tokenizer/releases/10/assets?per_page=100&page=1": [
+            "repos/ecnivs/tokenizer/releases/tags/v1": {"id": 10, "draft": False},
+            "repos/ecnivs/tokenizer/releases/10/assets?per_page=100&page=1": [
                 {
                     "name": "tokenizer.pit.zst",
                     "state": "uploaded",
@@ -63,7 +63,7 @@ class GitHubOwnershipTests(unittest.TestCase):
         source = verify_publication(
             FakeGitHub(), self.candidate(), AUTHOR, lambda *args: downloads.append(args)
         )
-        self.assertEqual(source["full_name"], "ecnivslabs/tokenizer")
+        self.assertEqual(source["full_name"], "ecnivs/tokenizer")
         self.assertEqual(len(downloads), 1)
 
     def test_personal_repository_owner_is_checked_by_account_id(self):
@@ -71,7 +71,7 @@ class GitHubOwnershipTests(unittest.TestCase):
         FakeGitHub().authorize(repository, AUTHOR)
 
     def test_read_only_and_unverified_publishers_are_denied(self):
-        path = "repos/ecnivslabs/tokenizer/collaborators/publisher/permission"
+        path = "repos/ecnivs/tokenizer/collaborators/publisher/permission"
         for permission in ["read", "none", "triage", None]:
             github = FakeGitHub()
             github.responses[path] = {"permission": permission, "user": AUTHOR}
@@ -81,7 +81,7 @@ class GitHubOwnershipTests(unittest.TestCase):
     def test_api_permission_failure_never_falls_back_to_old_publisher(self):
         github = FakeGitHub()
         github.responses[
-            "repos/ecnivslabs/tokenizer/collaborators/publisher/permission"
+            "repos/ecnivs/tokenizer/collaborators/publisher/permission"
         ] = RuntimeError("forbidden")
         with self.assertRaisesRegex(RuntimeError, "PIT_OWNERSHIP_TOKEN"):
             verify_publication(github, self.candidate(), AUTHOR, lambda *args: None)
@@ -89,14 +89,14 @@ class GitHubOwnershipTests(unittest.TestCase):
     def test_permission_response_requires_matching_numeric_account_id(self):
         github = FakeGitHub()
         github.responses[
-            "repos/ecnivslabs/tokenizer/collaborators/publisher/permission"
+            "repos/ecnivs/tokenizer/collaborators/publisher/permission"
         ]["user"] = {"id": 8}
         with self.assertRaisesRegex(ValueError, "account ID"):
             verify_publication(github, self.candidate(), AUTHOR, lambda *args: None)
 
     def test_recreated_repository_name_cannot_take_over_pod(self):
         github = FakeGitHub()
-        github.responses["repos/ecnivslabs/tokenizer"]["id"] = 666
+        github.responses["repos/ecnivs/tokenizer"]["id"] = 666
         with self.assertRaisesRegex(ValueError, "different repository ID"):
             verify_publication(github, self.candidate(), AUTHOR, lambda *args: None)
 
@@ -104,14 +104,14 @@ class GitHubOwnershipTests(unittest.TestCase):
         for field, value in [
             ("draft", True),
             ("state", "new"),
-            ("browser_download_url", URL.replace("ecnivslabs", "attacker")),
+            ("browser_download_url", URL.replace("ecnivs", "attacker")),
         ]:
             github = FakeGitHub()
             target = (
-                github.responses["repos/ecnivslabs/tokenizer/releases/tags/v1"]
+                github.responses["repos/ecnivs/tokenizer/releases/tags/v1"]
                 if field == "draft"
                 else github.responses[
-                    "repos/ecnivslabs/tokenizer/releases/10/assets?per_page=100&page=1"
+                    "repos/ecnivs/tokenizer/releases/10/assets?per_page=100&page=1"
                 ][0]
             )
             target[field] = value
@@ -128,7 +128,7 @@ class GitHubOwnershipTests(unittest.TestCase):
             "lib": "tokenizer",
             "artifacts": {
                 "linux-x86_64": {
-                    "url": URL.replace("ecnivslabs/tokenizer", "attacker/project"),
+                    "url": URL.replace("ecnivs/tokenizer", "attacker/project"),
                     "cksum": "b" * 64,
                     "file": "libtokenizer.so",
                 }
@@ -152,7 +152,7 @@ class GitHubOwnershipTests(unittest.TestCase):
 
         def revoke(*args):
             github.responses[
-                "repos/ecnivslabs/tokenizer/collaborators/publisher/permission"
+                "repos/ecnivs/tokenizer/collaborators/publisher/permission"
             ]["permission"] = "read"
 
         with self.assertRaisesRegex(ValueError, "must have write"):

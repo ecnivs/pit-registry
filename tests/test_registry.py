@@ -21,13 +21,13 @@ def record(version="1.0.0"):
         "vers": version,
         "deps": [],
         "cksum": "a" * 64,
-        "dl": f"https://github.com/ecnivslabs/tokenizer/releases/download/tokenizer-{version}/tokenizer.pit.zst",
+        "dl": f"https://github.com/ecnivs/tokenizer/releases/download/tokenizer-{version}/tokenizer.pit.zst",
         "yanked": False,
     }
 
 
 def binding():
-    return {"repository_id": 42, "repository": "ecnivslabs/tokenizer"}
+    return {"repository_id": 42, "repository": "ecnivs/tokenizer"}
 
 
 class PublicationTests(unittest.TestCase):
@@ -198,7 +198,7 @@ class MetadataTests(unittest.TestCase):
                 release_location(url)
         self.assertEqual(
             release_location(valid),
-            ("ecnivslabs/tokenizer", "tokenizer-1.0.0", "tokenizer.pit.zst"),
+            ("ecnivs/tokenizer", "tokenizer-1.0.0", "tokenizer.pit.zst"),
         )
 
     def test_migrated_pods_keep_all_published_versions_untouched(self):

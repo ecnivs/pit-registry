@@ -1,7 +1,7 @@
 <h1 align="center">pit-registry</h1>
 <p align="center"><em>The package index for Olive.</em></p>
 
-Package index for the [Olive programming language](https://github.com/ecnivslabs/olive).
+Package index for the [Olive programming language](https://github.com/ecnivs/olive-lang).
 
 ## Format
 
@@ -37,7 +37,7 @@ Requires `GITHUB_TOKEN` with `repo` scope. Opens a PR automatically.
 Each pod has a protected binding at `owners/{name}.json`:
 
 ```json
-{"repository_id":1363689157,"repository":"ecnivslabs/tokenizer"}
+{"repository_id":1363689157,"repository":"ecnivs/tokenizer"}
 ```
 
 The numeric GitHub repository ID determines ownership. The repository name is
@@ -59,7 +59,7 @@ validation adds `manual-review`; a maintainer reviews the name and binding befor
 merging. Moving a pod to a different repository ID requires a separate,
 maintainer-reviewed ownership change. Published version records remain intact.
 
-The registered `tokenizer` pod is bound to `ecnivslabs/tokenizer` (ID 1363689157).
+The registered `tokenizer` pod is bound to `ecnivs/tokenizer` (ID 1363689157).
 The registered `term` pod is bound to `vinceswu/term` (ID 1338177599).
 
 ## Workflow authentication
